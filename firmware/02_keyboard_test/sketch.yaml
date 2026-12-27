@@ -1,0 +1,11 @@
+# Pins the versions this sketch is built with.
+# Adafruit TinyUSB (3.8.0) comes bundled with the platform.
+profiles:
+  pico:
+    fqbn: rp2040:rp2040:rpipico:usbstack=tinyusb,freq=120,opt=Optimize3
+    platforms:
+      - platform: rp2040:rp2040 (6.5.0)
+        platform_index_url: https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+    libraries:
+      - Pico PIO USB (0.7.3)
+default_profile: pico
