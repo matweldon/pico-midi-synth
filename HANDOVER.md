@@ -1,20 +1,19 @@
 # Pico MIDI synth: project handover
 
-Written 25 December 2026, updated 27 December 2026.
+Written 25 December 2026, last updated 27 December 2026.
 
 ## Current status
 
 - All the kit has been bought.
 - **Stage 1 (upload test) is done.** Our own blink sketch runs on the real Pico, uploaded by drag and drop from a Windows PC.
-- **Stage 2 (keyboard test) is written and compiles, but is untested on hardware.** Nothing has been wired up yet.
-- Development is moving to Claude Code in the cloud, to keep build tools off the owner's main computer.
+- **Stage 2 (keyboard test) is done.** On the real hardware, the LPK25 is found, the LED follows the keys, and the arpeggiator's notes come through.
+- **Stage 3 (first sound) is written and compiles, but is untested on hardware.** The audio parts have not been wired up yet.
+- Development happens in Claude Code in the cloud, to keep build tools off the owner's main computer. The owner flashes the Pico from a separate Windows PC and types the addresses in by hand, so give short, full download addresses.
 
 **Next steps**
 
-1. Install `arduino-cli` in the cloud environment and compile `firmware/02_keyboard_test`. Its network settings may need to allow Arduino's download sites.
-2. Check the compiled file for personal details such as folder paths (this repo is public), then commit it as `uf2/02_keyboard_test.uf2`.
-3. Write a beginner's step-by-step stage 2 wiring guide in `docs/`.
-4. Wire up and test the keyboard. **Don't start stage 3 until the owner confirms it works.**
+1. Wire up the audio path and test `uf2/03_first_sound.uf2`. **Don't start stage 4 until the owner confirms it works.**
+2. Choose the tone filter capacitor by ear.
 
 ## Goal
 
@@ -116,6 +115,30 @@ All three are in the kit. Choose by ear.
 
 **Layout:** one full-size breadboard, Pico at one end with its USB port facing off the edge. Audio parts down one side, LED and control knobs down the other. Knobs could go in a box using their nuts and washers.
 
+**The board as built**
+
+The owner's breadboard has its letters reversed. With row 1 and the Pico's USB port at the top, column j is on the left and column a is on the right. The Pico is in columns h (left) and c (right), rows 1 to 20. The rails do have a gap near row 30.
+
+Stage 2, built and working:
+
+- a3 to the right-hand - rail (ground)
+- 220 ohm from a20 to a24; LED long leg d24, short leg d25; a25 to the - rail
+- j4 to j30, then 22 ohm from h30 to c30, then a30 to `D+`
+- j5 to j28, then 22 ohm from h28 to c28, then a28 to `D-`
+- a1 to `+`; `-` to the - rail; `S` empty
+
+Stage 3, planned:
+
+- Bridge the right-hand - rail across the gap; a39 to the rail below the gap; e39 to f39
+- j20 to j34, then 1 k from h34 to c34
+- Tone knob: right pin to a34, middle pin to a37, left pin to b37
+- 22 nF from c37 to c39
+- 10 uF from e37 (+) to f37 (stripe)
+- Volume knob: right pin to j37, middle pin to j42, left pin to j39
+- 3.5 mm socket: `L` to g42, `R` to f42, ground to d39
+
+Knob pins are named as seen from the front, with the pins pointing down. Both knobs turn clockwise for brighter or louder.
+
 ## Software plan
 
 Arduino C++ on the `arduino-pico` core (Earle Philhower). MicroPython was ruled out because of the USB host requirement.
@@ -148,6 +171,8 @@ That README also reports problems with Pico PIO USB 0.7.2 and recommends 0.7.1. 
 arduino-cli compile --output-dir <folder> firmware/02_keyboard_test
 ```
 
+In the cloud, `arduino-cli` comes from its GitHub releases page, and the environment must allow `downloads.arduino.cc`. It ignores the usual proxy setting, so run `export ARDUINO_NETWORK_PROXY="$HTTPS_PROXY"` first.
+
 Compiler warnings from lwIP networking code can be ignored, as we don't use it.
 
 **Uploading**
@@ -169,14 +194,14 @@ The cloud can't reach the Pico, so status needs to be visible on the LEDs.
 Get each stage working before starting the next.
 
 1. **Upload test (done).** Blink the Pico's onboard LED.
-2. **Keyboard test (biggest risk).** Wire only the USB socket and one LED. The LED on GP16 lights while a key is held; notes print to the serial monitor. The onboard LED shows the connection: heartbeat means no keyboard found, fast blinking means a USB device was found but isn't usable as MIDI, and steady on means the keyboard is ready.
+2. **Keyboard test (done).** Wire only the USB socket and one LED. The LED on GP16 lights while a key is held; notes print to the serial monitor. The onboard LED shows the connection: heartbeat means no keyboard found, fast blinking means a USB device was found but isn't usable as MIDI, and steady on means the keyboard is ready.
 3. **First sound.** Add the audio path. Keys play a square wave at the right pitch, newest note wins.
 4. **Knobs.** Pulse width, glide, vibrato.
 5. **LPK25 features.** Check octave buttons, arpeggiator and sustain.
 6. **Sample modes.** Add the mode button and built-in samples.
 7. **Extras.** See below.
 
-**If stage 2 fails:** LPK25 support over Pico-PIO-USB is unconfirmed. Check D+/D- order, 5 V at the socket, CPU speed and USB stack first. The fallback is a micro-USB OTG adapter on the Pico's own port, with 5 V fed into VBUS from elsewhere. Never connect that supply and a computer at the same time.
+**If the keyboard stops working:** check D+/D- order, 5 V at the socket, CPU speed and USB stack first. The fallback is a micro-USB OTG adapter on the Pico's own port, with 5 V fed into VBUS from elsewhere. Never connect that supply and a computer at the same time.
 
 ## Synth behaviour
 
@@ -228,6 +253,7 @@ HANDOVER.md
 firmware/
   01_blink/
   02_keyboard_test/
+  03_first_sound/
   synth/      # planned
 uf2/          # compiled files, ready to drag onto the Pico
 tools/        # planned: WAV-to-header converter
@@ -237,4 +263,4 @@ docs/         # planned: wiring notes and photos
 
 ## Next prompt for Claude Code
 
-> Read HANDOVER.md and carry on from "Next steps". Work on a feature branch, and don't use tables in Markdown files. Don't start stage 3 until I confirm the keyboard works.
+> Read HANDOVER.md and carry on from "Next steps". Work on a feature branch, and don't use tables in Markdown files. Don't start stage 4 until I confirm the sound works.
