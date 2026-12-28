@@ -8,15 +8,14 @@ Written 25 December 2026, last updated 27 December 2026.
 - **Stage 1 (upload test) is done.** Our own blink sketch runs on the real Pico, uploaded by drag and drop from a Windows PC.
 - **Stage 2 (keyboard test) is done.** On the real hardware, the LPK25 is found, the LED follows the keys, and the arpeggiator's notes come through.
 - **Stage 3 (first sound) is done.** Keys play through the Anker speaker, and the tone and volume knobs work. The volume knob is plugged straight into the breadboard, because jumper wires kept popping off its pins.
-- **Stage 4 is now a pulse width button instead of a knob.** It works on the real hardware with 1/2, 1/4, 1/8 and 1/16. The newer 1/24 and 1/32 settings are untested. The owner likes changing the sound while a note is playing. Glide and vibrato have not been started.
-- **An automatic pulse width sweep is written and compiles, but is untested on hardware.** A click-on, click-off toggle switch on GP13 turns it on, and the push button still steps through the six fixed sounds. The toggle switch has not been wired up yet.
+- **Stage 4 is now a pulse width button instead of a knob.** It works on the real hardware with 1/2, 1/4, 1/8 and 1/16. It now has 1/24 and 1/32 as well. The owner likes changing the sound while a note is playing. Glide and vibrato have not been started.
+- **An automatic pulse width sweep works on the real hardware.** A click-on, click-off toggle switch on GP13 turns it on, and the push button still steps through the six fixed sounds.
 - The tone knob kept disconnecting, so the owner is replacing it with a fixed 2.2 k resistor.
 - Development happens in Claude Code in the cloud, to keep build tools off the owner's main computer. The owner flashes the Pico from a separate Windows PC and types the addresses in by hand, so give short, full download addresses.
 
 **Next steps**
 
-1. Wire the toggle switch between i17 (GP13) and i18 (ground), then test `uf2/05_pulse_sweep.uf2`, including the 1/24 and 1/32 settings.
-2. Decide with the owner whether to add glide, vibrato or sustain. Knobs should plug straight into the breadboard, with pins two rows apart, because jumper wires pop off them.
+1. Decide with the owner whether to add glide, vibrato or sustain. Knobs should plug straight into the breadboard, with pins two rows apart, because jumper wires pop off them.
 
 ## Goal
 
@@ -147,6 +146,7 @@ Stage 4, built and working:
 
 - Button across the middle gap, legs in rows 46 and 48, columns f and e
 - i19 (GP14) to j46; a48 to the right-hand - rail
+- Sweep toggle switch (six legs, each set of three running along the board) around rows 52 to 54: middle legs to i17 (GP13), end legs to ground (i18 or the right-hand - rail)
 
 ## Software plan
 
