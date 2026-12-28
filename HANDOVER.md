@@ -9,12 +9,13 @@ Written 25 December 2026, last updated 27 December 2026.
 - **Stage 2 (keyboard test) is done.** On the real hardware, the LPK25 is found, the LED follows the keys, and the arpeggiator's notes come through.
 - **Stage 3 (first sound) is done.** Keys play through the Anker speaker, and the tone and volume knobs work. The volume knob is plugged straight into the breadboard, because jumper wires kept popping off its pins.
 - **Stage 4 is now a pulse width button instead of a knob.** It works on the real hardware with 1/2, 1/4, 1/8 and 1/16. The newer 1/24 and 1/32 settings are untested. The owner likes changing the sound while a note is playing. Glide and vibrato have not been started.
+- **An automatic pulse width sweep is written and compiles, but is untested on hardware.** A quick press of the button turns it on or off, and holding the button steps through the six fixed sounds. It uses the same wiring.
 - The tone knob kept disconnecting, so the owner is replacing it with a fixed 2.2 k resistor.
 - Development happens in Claude Code in the cloud, to keep build tools off the owner's main computer. The owner flashes the Pico from a separate Windows PC and types the addresses in by hand, so give short, full download addresses.
 
 **Next steps**
 
-1. Test the 1/24 and 1/32 settings in `uf2/04_pulse_button.uf2`.
+1. Test `uf2/05_pulse_sweep.uf2`, including the 1/24 and 1/32 settings.
 2. Decide with the owner whether to add glide, vibrato or sustain. Knobs should plug straight into the breadboard, with pins two rows apart, because jumper wires pop off them.
 
 ## Goal
@@ -262,6 +263,7 @@ firmware/
   02_keyboard_test/
   03_first_sound/
   04_pulse_button/
+  05_pulse_sweep/
   synth/      # planned
 uf2/          # compiled files, ready to drag onto the Pico
 tools/        # planned: WAV-to-header converter
