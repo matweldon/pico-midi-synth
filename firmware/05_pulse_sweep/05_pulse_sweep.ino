@@ -4,9 +4,9 @@
 // letting go of it returns to the key held before it.
 //
 // How much of each wave is "on" (the pulse width) sets the sound, from full and
-// hollow to thin and nasal. A button between GP14 and ground controls it:
-//   quick press  turns a slow, automatic sweep on or off
-//   hold         turns the sweep off and steps through six fixed sounds
+// hollow to thin and nasal. Two controls, each wired between its pin and ground:
+//   push button (GP14)    steps through six fixed sounds
+//   toggle switch (GP13)  turns a slow, automatic sweep on or off
 //
 // The Pico's onboard LED shows the connection:
 //   heartbeat      program running, no keyboard found
@@ -31,6 +31,7 @@
 #endif
 
 const uint8_t PIN_USB_DP = 2;  // D- must be the next pin, GP3
+const uint8_t PIN_SWEEP_SWITCH = 13;
 const uint8_t PIN_BUTTON = 14;
 const uint8_t PIN_AUDIO = 15;
 const uint8_t PIN_NOTE_LED = 16;
@@ -45,11 +46,17 @@ const float SWEEP_WIDE = 0.5f;
 const float SWEEP_NARROW = 0.05f;
 const uint32_t SWEEP_MS = 3000;
 
-const uint32_t BOUNCE_MS = 20;  // ignore button changes closer together than this
-const uint32_t HOLD_MS = 500;   // holding this long moves to the next sound
+const uint32_t BOUNCE_MS = 20;  // ignore switch changes closer together than this
 
 struct MidiMessage {
   uint8_t status, data1, data2;
+};
+
+// A push button or toggle switch
+struct Switch {
+  uint8_t pin;
+  bool isOn;
+  uint32_t changedAt;
 };
 
 Adafruit_USBH_Host USBHost;
@@ -113,6 +120,9 @@ uint8_t heldCount = 0;
 uint8_t pulseChoice = 0;  // position in PULSE_DIVISORS
 bool sweepOn = false;
 uint32_t sweepStartedAt = 0;
+Switch button = {PIN_BUTTON, false, 0};
+Switch sweepSwitch = {PIN_SWEEP_SWITCH, false, 0};
+
 uint32_t wavePeriod = 0;  // length of the current wave, in PWM counts
 
 void startAudio() {
@@ -188,47 +198,31 @@ void handleMessage(const MidiMessage &m) {
   }
 }
 
-void toggleSweep() {
-  sweepOn = !sweepOn;
-  sweepStartedAt = millis();
-  updatePulse();
-  Serial.println(sweepOn ? "Sweep on" : "Sweep off");
+// Reads a switch, and says whether it has just changed.
+bool switchChanged(Switch &s) {
+  // The pin is held high by its pull-up, and the switch connects it to ground.
+  bool isOn = digitalRead(s.pin) == LOW;
+
+  // Metal contacts bounce for a few milliseconds, so ignore changes that come
+  // too soon after the last one.
+  if (isOn == s.isOn || millis() - s.changedAt < BOUNCE_MS) return false;
+  s.isOn = isOn;
+  s.changedAt = millis();
+  return true;
 }
 
-void nextSound() {
-  sweepOn = false;
-  pulseChoice = (pulseChoice + 1) % PULSE_COUNT;
-  updatePulse();
-  Serial.printf("Pulse     1/%u\r\n", PULSE_DIVISORS[pulseChoice]);
-}
-
-void checkButton() {
-  static bool wasPressed = false;
-  static bool wasHeld = false;
-  static uint32_t changedAt = 0;
-  static uint32_t steppedAt = 0;
-  uint32_t now = millis();
-
-  // The pin is held high by the pull-up, and the button connects it to ground.
-  bool pressed = digitalRead(PIN_BUTTON) == LOW;
-
-  // A button's contacts bounce for a few milliseconds, so ignore changes that
-  // come too soon after the last one.
-  if (pressed != wasPressed && now - changedAt >= BOUNCE_MS) {
-    wasPressed = pressed;
-    changedAt = now;
-    if (pressed) {
-      wasHeld = false;
-      steppedAt = now;
-    } else if (!wasHeld) {
-      toggleSweep();  // let go quickly, so it was a quick press
-    }
+void checkControls() {
+  if (switchChanged(button) && button.isOn) {
+    pulseChoice = (pulseChoice + 1) % PULSE_COUNT;
+    updatePulse();
+    Serial.printf("Pulse     1/%u\r\n", PULSE_DIVISORS[pulseChoice]);
   }
 
-  if (wasPressed && now - steppedAt >= HOLD_MS) {
-    wasHeld = true;
-    steppedAt = now;
-    nextSound();
+  if (switchChanged(sweepSwitch)) {
+    sweepOn = sweepSwitch.isOn;
+    sweepStartedAt = millis();
+    updatePulse();
+    Serial.println(sweepOn ? "Sweep on" : "Sweep off");
   }
 }
 
@@ -250,6 +244,7 @@ void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
   pinMode(PIN_NOTE_LED, OUTPUT);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
+  pinMode(PIN_SWEEP_SWITCH, INPUT_PULLUP);
   startAudio();
   Serial.begin(115200);
   queue_init(&midiQueue, sizeof(MidiMessage), 64);
@@ -267,7 +262,7 @@ void loop() {
 
   MidiMessage message;
   while (queue_try_remove(&midiQueue, &message)) handleMessage(message);
-  checkButton();
+  checkControls();
   if (sweepOn) updatePulse();
 
   digitalWrite(PIN_NOTE_LED, heldCount > 0);
