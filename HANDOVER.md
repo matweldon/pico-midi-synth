@@ -94,7 +94,7 @@ The USB host library uses consecutive pins, with D- = D+ + 1. Keep GP2/GP3 in th
 6. Volume pot middle pin -> both `L` and `R` on the 3.5 mm socket
 7. 3.5 mm ground terminal -> GND
 
-**Filter capacitor: start with 22 nF (marked 223).** Earlier drawings said 100 nF, but that would sound muffled even with the knob fully open. Calculated cutoff range, including the load of the 10 k volume pot:
+**Filter capacitor: aim for about 22 nF.** The kit has no 22 nF (223) capacitors, so start with two 10 nF (103) side by side, which gives 20 nF. Earlier drawings said 100 nF, but that would sound muffled even with the knob fully open. Calculated cutoff range, including the load of the 10 k volume pot:
 
 | Capacitor | Brightest | Darkest |
 |---|---|---|
@@ -102,7 +102,7 @@ The USB host library uses consecutive pins, with D- = D+ + 1. Keep GP2/GP3 in th
 | 47 nF (473) | about 3.7 kHz | about 650 Hz |
 | **22 nF (223)** | about 8 kHz | about 1.4 kHz |
 
-All three are in the kit. Choose by ear.
+The owner has 103, 473, 104 and 222, but not 223. 222 (2.2 nF) is too small for the tone knob to do much. Choose by ear.
 
 **Watch out for**
 
@@ -132,10 +132,10 @@ Stage 3, planned:
 - Bridge the right-hand - rail across the gap; a39 to the rail below the gap; e39 to f39
 - j20 to j34, then 1 k from h34 to c34
 - Tone knob: right pin to a34, middle pin to a37, left pin to b37
-- 22 nF from c37 to c39
+- Two 10 nF (103) capacitors: c37 to c39, and d37 to d39
 - 10 uF from e37 (+) to f37 (stripe)
 - Volume knob: right pin to j37, middle pin to j42, left pin to j39
-- 3.5 mm socket: `L` to g42, `R` to f42, ground to d39
+- 3.5 mm socket: `L` to g42, `R` to f42, ground to b39
 
 Knob pins are named as seen from the front, with the pins pointing down. Both knobs turn clockwise for brighter or louder.
 
