@@ -3,7 +3,7 @@
 // socket (D+ GP2, D- GP3). One note at a time: the newest held key wins, and
 // letting go of it returns to the key held before it.
 //
-// A button between GP14 and ground steps through four sounds, from full and
+// A button between GP14 and ground steps through six sounds, from full and
 // hollow to thin and nasal, by changing how much of each wave is "on".
 //
 // The Pico's onboard LED shows the connection:
@@ -33,9 +33,10 @@ const uint8_t PIN_BUTTON = 14;
 const uint8_t PIN_AUDIO = 15;
 const uint8_t PIN_NOTE_LED = 16;
 
-// The wave is on for 1/2, 1/4, 1/8 or 1/16 of its length.
-const uint8_t PULSE_DIVISORS[] = {2, 4, 8, 16};
-const uint8_t PULSE_COUNT = 4;
+// The wave is on for 1/2, 1/4, 1/8... of its length. To change the sounds, edit
+// this list; the button steps through however many there are.
+const uint8_t PULSE_DIVISORS[] = {2, 4, 8, 16, 24, 32};
+const uint8_t PULSE_COUNT = sizeof(PULSE_DIVISORS);
 
 struct MidiMessage {
   uint8_t status, data1, data2;
