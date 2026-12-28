@@ -7,13 +7,13 @@ Written 25 December 2026, last updated 27 December 2026.
 - All the kit has been bought.
 - **Stage 1 (upload test) is done.** Our own blink sketch runs on the real Pico, uploaded by drag and drop from a Windows PC.
 - **Stage 2 (keyboard test) is done.** On the real hardware, the LPK25 is found, the LED follows the keys, and the arpeggiator's notes come through.
-- **Stage 3 (first sound) is written and compiles, but is untested on hardware.** The audio parts have not been wired up yet.
+- **Stage 3 (first sound) is done.** Keys play through the Anker speaker, and the tone and volume knobs work. The jumper wires are loose on the volume knob's pins, so a firmer connection is needed.
 - Development happens in Claude Code in the cloud, to keep build tools off the owner's main computer. The owner flashes the Pico from a separate Windows PC and types the addresses in by hand, so give short, full download addresses.
 
 **Next steps**
 
-1. Wire up the audio path and test `uf2/03_first_sound.uf2`. **Don't start stage 4 until the owner confirms it works.**
-2. Choose the tone filter capacitor by ear.
+1. Make the knob connections firmer without soldering.
+2. Write stage 4: knobs for pulse width, glide and vibrato. **Don't start stage 5 until the owner confirms it works.**
 
 ## Goal
 
@@ -127,17 +127,17 @@ Stage 2, built and working:
 - j5 to j28, then 22 ohm from h28 to c28, then a28 to `D-`
 - a1 to `+`; `-` to the - rail; `S` empty
 
-Stage 3, planned:
+Stage 3, built and working:
 
 - Bridge the right-hand - rail across the gap; a39 to the rail below the gap; e39 to f39
 - j20 to j34, then 1 k from h34 to c34
 - Tone knob: right pin to a34, middle pin to a37, left pin to b37
 - Two 10 nF (103) capacitors: c37 to c39, and d37 to d39
 - 10 uF from e37 (+) to f37 (stripe)
-- Volume knob: right pin to j37, middle pin to j42, left pin to j39
+- Volume knob: outer pins to j37 (signal) and j39 (ground), middle pin to j42. The outer wires were swapped from the original plan, because it worked backwards
 - 3.5 mm socket: `L` to g42, `R` to f42, ground to b39
 
-Knob pins are named as seen from the front, with the pins pointing down. Both knobs turn clockwise for brighter or louder.
+Knob pins are named as seen from the front, with the pins pointing down. If a knob works backwards, swap its outer connections.
 
 ## Software plan
 
@@ -195,7 +195,7 @@ Get each stage working before starting the next.
 
 1. **Upload test (done).** Blink the Pico's onboard LED.
 2. **Keyboard test (done).** Wire only the USB socket and one LED. The LED on GP16 lights while a key is held; notes print to the serial monitor. The onboard LED shows the connection: heartbeat means no keyboard found, fast blinking means a USB device was found but isn't usable as MIDI, and steady on means the keyboard is ready.
-3. **First sound.** Add the audio path. Keys play a square wave at the right pitch, newest note wins.
+3. **First sound (done).** Add the audio path. Keys play a square wave at the right pitch, newest note wins.
 4. **Knobs.** Pulse width, glide, vibrato.
 5. **LPK25 features.** Check octave buttons, arpeggiator and sustain.
 6. **Sample modes.** Add the mode button and built-in samples.
@@ -263,4 +263,4 @@ docs/         # planned: wiring notes and photos
 
 ## Next prompt for Claude Code
 
-> Read HANDOVER.md and carry on from "Next steps". Work on a feature branch, and don't use tables in Markdown files. Don't start stage 4 until I confirm the sound works.
+> Read HANDOVER.md and carry on from "Next steps". Work on a feature branch, and don't use tables in Markdown files. Don't start stage 5 until I confirm the stage 4 knobs work.
