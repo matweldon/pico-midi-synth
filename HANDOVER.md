@@ -8,11 +8,14 @@ Written 25 December 2026, last updated 27 December 2026.
 - **Stage 1 (upload test) is done.** Our own blink sketch runs on the real Pico, uploaded by drag and drop from a Windows PC.
 - **Stage 2 (keyboard test) is done.** On the real hardware, the LPK25 is found, the LED follows the keys, and the arpeggiator's notes come through.
 - **Stage 3 (first sound) is done.** Keys play through the Anker speaker, and the tone and volume knobs work. The volume knob is plugged straight into the breadboard, because jumper wires kept popping off its pins.
+- **Stage 4 is now a pulse width button instead of a knob.** It is written and compiles, but is untested on hardware. Glide and vibrato have not been started.
+- The tone knob kept disconnecting, so the owner is replacing it with a fixed 2.2 k resistor.
 - Development happens in Claude Code in the cloud, to keep build tools off the owner's main computer. The owner flashes the Pico from a separate Windows PC and types the addresses in by hand, so give short, full download addresses.
 
 **Next steps**
 
-1. Write stage 4: knobs for pulse width, glide and vibrato. Plan for the knobs to plug straight into the breadboard, with pins two rows apart. **Don't start stage 5 until the owner confirms it works.**
+1. Wire the button and test `uf2/04_pulse_button.uf2`.
+2. Decide with the owner whether to add glide, vibrato or sustain. Knobs should plug straight into the breadboard, with pins two rows apart, because jumper wires pop off them.
 
 ## Goal
 
@@ -57,7 +60,7 @@ A micro-USB cable that carries data has been found and works. The first one trie
 |---|---|---|
 | GP2 | 4 | USB host D+ (through 22 ohm) |
 | GP3 | 5 | USB host D- (through 22 ohm) |
-| GP14 | 19 | Mode button to GND, internal pull-up |
+| GP14 | 19 | Pulse width button to GND, internal pull-up (the sample mode button will need to share it or move) |
 | GP15 | 20 | Audio out (PWM) |
 | GP16 | 21 | Note/mode LED through 220-300 ohm |
 | GP26 / ADC0 | 31 | Vibrato knob |
@@ -130,13 +133,18 @@ Stage 3, built and working:
 
 - Bridge the right-hand - rail across the gap; a39 to the rail below the gap; e39 to f41
 - j20 to j34, then 1 k from h34 to c34
-- Tone knob: right pin to a34, middle pin to a37, left pin to b37
+- Tone: 2.2 k resistor from a34 to a37, replacing the tone knob
 - Two 10 nF (103) capacitors: c37 to c39, and d37 to d39
 - 10 uF from e37 (+) to f37 (stripe)
 - Volume knob, plugged into the left side: outer pins in rows 37 (signal) and 41 (ground), middle pin in row 39
 - 3.5 mm socket: `L` to g39, `R` to f39, ground to b39
 
 Knob pins are named as seen from the front, with the pins pointing down. If a knob works backwards, swap its outer connections.
+
+Stage 4, planned:
+
+- Button across the middle gap, legs in rows 46 and 48, columns f and e
+- i19 (GP14) to j46; a48 to the right-hand - rail
 
 ## Software plan
 
@@ -195,7 +203,7 @@ Get each stage working before starting the next.
 1. **Upload test (done).** Blink the Pico's onboard LED.
 2. **Keyboard test (done).** Wire only the USB socket and one LED. The LED on GP16 lights while a key is held; notes print to the serial monitor. The onboard LED shows the connection: heartbeat means no keyboard found, fast blinking means a USB device was found but isn't usable as MIDI, and steady on means the keyboard is ready.
 3. **First sound (done).** Add the audio path. Keys play a square wave at the right pitch, newest note wins.
-4. **Knobs.** Pulse width, glide, vibrato.
+4. **Sound controls.** A button steps the pulse width through 1/2, 1/4, 1/8 and 1/16. Glide and vibrato knobs are optional.
 5. **LPK25 features.** Octave buttons and arpeggiator work. Sustain is still to do: the code ignores it so far.
 6. **Sample modes.** Add the mode button and built-in samples.
 7. **Extras.** See below.
@@ -253,6 +261,7 @@ firmware/
   01_blink/
   02_keyboard_test/
   03_first_sound/
+  04_pulse_button/
   synth/      # planned
 uf2/          # compiled files, ready to drag onto the Pico
 tools/        # planned: WAV-to-header converter
@@ -262,4 +271,4 @@ docs/         # planned: wiring notes and photos
 
 ## Next prompt for Claude Code
 
-> Read HANDOVER.md and carry on from "Next steps". Work on a feature branch, and don't use tables in Markdown files. Don't start stage 5 until I confirm the stage 4 knobs work.
+> Read HANDOVER.md and carry on from "Next steps". Work on a feature branch, and don't use tables in Markdown files. Don't build on stage 4 until I confirm the button works.
