@@ -116,7 +116,7 @@ The owner has 103, 473, 104 and 222, but not 223. 222 (2.2 nF) is too small for 
 
 **The board as built**
 
-The owner's breadboard has its letters reversed. With row 1 and the Pico's USB port at the top, column j is on the left and column a is on the right. The Pico is in columns h (left) and c (right), rows 1 to 20. The rails do have a gap near row 30.
+The owner's breadboard has its letters reversed. With row 1 and the Pico's USB port at the top, column j is on the left and column a is on the right. The Pico is in columns h (left) and c (right), rows 1 to 20. The rails do have a gap near row 30. The printed row numbers count in opposite directions on the two sides, so every row here uses the right-hand numbers, which start at 1 by the Pico.
 
 Stage 2, built and working:
 
